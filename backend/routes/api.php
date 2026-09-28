@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DocumentController;
+use App\Http\Controllers\Api\DocumentFileController;
 use App\Http\Controllers\Api\DocumentRenewController;
 use App\Http\Controllers\Api\DocumentSummaryController;
 use Illuminate\Support\Facades\Route;
@@ -27,4 +28,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('documents/summary', DocumentSummaryController::class);
     Route::post('documents/{document}/renew', DocumentRenewController::class);
     Route::apiResource('documents', DocumentController::class);
+
+    // Berkas dokumen; scoped() memastikan berkas hanya ditemukan di dalam dokumen induknya
+    Route::apiResource('documents.files', DocumentFileController::class)
+        ->only(['store', 'show', 'destroy'])
+        ->scoped();
 });
