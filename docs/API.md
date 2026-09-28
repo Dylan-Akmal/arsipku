@@ -5,11 +5,9 @@
 **Format:** JSON. Kirim header `Accept: application/json` dan `Content-Type: application/json`.
 **Autentikasi:** Bearer token (Laravel Sanctum). Untuk endpoint yang butuh login, kirim header `Authorization: Bearer <token>`.
 
-Dokumen ini akan diperbarui seiring bertambahnya endpoint.
+Dokumen ini diperbarui seiring bertambahnya endpoint.
 
----
-
-## Autentikasi
+## Ringkasan Endpoint
 
 | Method | Endpoint | Login? | Fungsi | Kebutuhan (SRS) |
 |---|---|---|---|---|
@@ -17,12 +15,25 @@ Dokumen ini akan diperbarui seiring bertambahnya endpoint.
 | POST | `/auth/login` | Tidak | Login dan menerima token | FR-01 |
 | GET | `/auth/me` | Ya | Data pengguna yang sedang login | FR-01 |
 | POST | `/auth/logout` | Ya | Mencabut token yang sedang dipakai | FR-02 |
+| GET | `/categories` | Ya | Daftar kategori bawaan dan milik sendiri | FR-03, FR-09 |
+| POST | `/categories` | Ya | Menambah kategori sendiri | FR-03 |
+| PUT/PATCH | `/categories/{id}` | Ya | Mengubah kategori sendiri | FR-03 |
+| DELETE | `/categories/{id}` | Ya | Menghapus kategori sendiri yang tidak terpakai | FR-03 |
+| GET | `/documents` | Ya | Daftar dokumen dengan pencarian, filter, paginasi | FR-06, FR-09 |
+| POST | `/documents` | Ya | Menambah dokumen | FR-03 |
+| GET | `/documents/{id}` | Ya | Detail dokumen | FR-06 |
+| PUT/PATCH | `/documents/{id}` | Ya | Mengubah dokumen | FR-06 |
+| DELETE | `/documents/{id}` | Ya | Menghapus dokumen (soft delete) | FR-06 |
+| POST | `/documents/{id}/renew` | Ya | Menandai dokumen sudah diperpanjang | FR-14 |
+| GET | `/documents/summary` | Ya | Ringkasan dokumen untuk dashboard | FR-08 |
 
-Endpoint register dan login dibatasi 10 permintaan per menit.
+Endpoint register dan login dibatasi 10 permintaan per menit. Pengguna hanya dapat mengakses dokumen miliknya sendiri (FR-07): dokumen milik orang lain menghasilkan `403 Forbidden`.
+
+---
+
+## Autentikasi
 
 ### POST `/auth/register`
-
-Request:
 
 ```json
 {
@@ -34,81 +45,153 @@ Request:
 }
 ```
 
-Aturan: `password` minimal 8 karakter dan mengandung huruf serta angka; `email` harus unik; `device_name` opsional (nama token, misalnya `web` atau `android`).
-
-Response `201 Created`:
-
-```json
-{
-  "message": "Registrasi berhasil.",
-  "data": {
-    "user": {
-      "id": 1,
-      "name": "Dylan Akmal",
-      "email": "dylan@example.com",
-      "created_at": "2026-09-28T04:30:00+00:00"
-    },
-    "token": "1|abcdef..."
-  }
-}
-```
-
-Saat registrasi, sistem juga membuat pengaturan pengingat bawaan (H-30, H-14, H-7, H-1).
+Aturan: `password` minimal 8 karakter dan mengandung huruf serta angka; `email` harus unik; `device_name` opsional (nama token). Response `201 Created` berisi `data.user` dan `data.token`. Sistem juga membuat pengaturan pengingat bawaan (H-30, H-14, H-7, H-1).
 
 ### POST `/auth/login`
 
-Request:
-
-```json
-{
-  "email": "dylan@example.com",
-  "password": "rahasia123",
-  "device_name": "android"
-}
-```
-
-Response `200 OK`: bentuknya sama dengan register, dengan pesan `Login berhasil.`
-
-Jika kredensial salah, response `422 Unprocessable Content`:
-
-```json
-{
-  "message": "Email atau kata sandi salah.",
-  "errors": {
-    "email": ["Email atau kata sandi salah."]
-  }
-}
-```
+Body: `email`, `password`, `device_name` (opsional). Response `200 OK` berisi `data.user` dan `data.token`. Kredensial salah menghasilkan `422` dengan pesan "Email atau kata sandi salah."
 
 ### GET `/auth/me`
 
-Header: `Authorization: Bearer <token>`
+Response `200 OK` berisi `data` pengguna. Tanpa token yang valid: `401 Unauthorized`.
 
-Response `200 OK`:
+### POST `/auth/logout`
+
+Mencabut token yang sedang dipakai. Response `200 OK`.
+
+---
+
+## Kategori
+
+Kategori bawaan (SIM, STNK, Pajak Kendaraan, Paspor, BPJS, Garansi Barang, Lainnya) tampil untuk semua pengguna dan tidak dapat diubah atau dihapus. Pengguna dapat membuat kategori sendiri.
+
+### GET `/categories`
+
+```json
+{
+  "data": [
+    { "id": 1, "name": "SIM", "icon": null, "is_default": true },
+    { "id": 8, "name": "Sertifikat", "icon": "award", "is_default": false }
+  ]
+}
+```
+
+### POST `/categories`
+
+Body: `name` (wajib, maksimal 100, tidak boleh sama dengan kategori bawaan atau milik sendiri), `icon` (opsional). Response `201 Created`.
+
+### PUT/PATCH `/categories/{id}`
+
+Body sama seperti tambah, semua field opsional. Kategori bawaan atau milik orang lain: `403`.
+
+### DELETE `/categories/{id}`
+
+Response `200 OK`. Jika kategori masih dipakai dokumen (termasuk yang sudah dihapus lunak): `409 Conflict`.
+
+---
+
+## Dokumen
+
+Bentuk data dokumen:
+
+```json
+{
+  "id": 5,
+  "title": "SIM A",
+  "document_number": "1234567890",
+  "expiry_date": "2026-11-15",
+  "days_until_expiry": 48,
+  "expiry_status": "valid",
+  "notes": null,
+  "status": "active",
+  "renewed_at": null,
+  "category": { "id": 1, "name": "SIM", "icon": null, "is_default": true },
+  "created_at": "2026-09-28T04:30:00+00:00"
+}
+```
+
+`expiry_status` bernilai salah satu dari: `expired` (sudah lewat), `expiring_soon` (0 sampai 30 hari lagi), `valid` (lebih dari 30 hari), `no_expiry` (tanpa tanggal berlaku). `document_number` disimpan terenkripsi di database.
+
+### GET `/documents`
+
+Query opsional:
+
+| Parameter | Nilai | Keterangan |
+|---|---|---|
+| `search` | teks | Mencari pada judul dokumen |
+| `category_id` | angka | Filter kategori |
+| `expiry` | `expired`, `expiring_soon`, `valid`, `no_expiry` | Filter status masa berlaku |
+| `status` | `active`, `archived` | Default `active` |
+| `per_page` | 1 sampai 50 | Default 15 |
+| `page` | angka | Nomor halaman |
+
+Urutan: yang paling dekat kedaluwarsa lebih dulu, dokumen tanpa tanggal di paling akhir. Response berisi `data`, `links`, dan `meta` (paginasi).
+
+### POST `/documents`
+
+```json
+{
+  "category_id": 1,
+  "title": "SIM A",
+  "document_number": "1234567890",
+  "expiry_date": "2026-11-15",
+  "notes": "Perpanjang lewat SIM Keliling"
+}
+```
+
+Wajib: `category_id` (kategori bawaan atau milik sendiri) dan `title`. `expiry_date` opsional dengan format `YYYY-MM-DD`. Response `201 Created`.
+
+### GET `/documents/{id}`
+
+Response `200 OK` berisi `data` dokumen.
+
+### PUT/PATCH `/documents/{id}`
+
+Semua field opsional; boleh mengirim sebagian saja. Tambahan field `status` (`active` atau `archived`). Response `200 OK`.
+
+### DELETE `/documents/{id}`
+
+Soft delete: baris tetap ada dengan `deleted_at` terisi dan tidak muncul lagi di daftar. Response `200 OK`.
+
+### POST `/documents/{id}/renew`
+
+```json
+{ "expiry_date": "2031-11-15" }
+```
+
+Tanggal baru harus setelah hari ini. Sistem memperbarui `expiry_date`, mengisi `renewed_at`, dan mengembalikan status ke `active`. Response `200 OK`.
+
+### GET `/documents/summary`
+
+Menghitung dokumen berstatus `active`.
 
 ```json
 {
   "data": {
-    "id": 1,
-    "name": "Dylan Akmal",
-    "email": "dylan@example.com",
-    "created_at": "2026-09-28T04:30:00+00:00"
+    "expiring_soon_days": 30,
+    "counts": {
+      "total": 8,
+      "expired": 1,
+      "expiring_soon": 2,
+      "valid": 4,
+      "no_expiry": 1
+    },
+    "upcoming": [ { "...": "maksimal 10 dokumen yang sudah lewat atau segera habis" } ]
   }
 }
 ```
 
-Tanpa token atau dengan token tidak valid, response `401 Unauthorized`.
+---
 
-### POST `/auth/logout`
+## Kode Status Umum
 
-Header: `Authorization: Bearer <token>`
-
-Response `200 OK`:
-
-```json
-{
-  "message": "Logout berhasil."
-}
-```
-
-Token yang dipakai pada request ini dicabut dan tidak bisa dipakai lagi.
+| Kode | Arti |
+|---|---|
+| 200 | Berhasil |
+| 201 | Data berhasil dibuat |
+| 401 | Belum login atau token tidak valid |
+| 403 | Data milik pengguna lain atau tidak boleh diubah |
+| 404 | Data tidak ditemukan |
+| 409 | Konflik (misalnya kategori masih dipakai) |
+| 422 | Validasi gagal, detail ada di `errors` |
+| 429 | Terlalu banyak permintaan |
