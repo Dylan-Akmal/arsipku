@@ -26,6 +26,9 @@ Dokumen ini diperbarui seiring bertambahnya endpoint.
 | DELETE | `/documents/{id}` | Ya | Menghapus dokumen (soft delete) | FR-06 |
 | POST | `/documents/{id}/renew` | Ya | Menandai dokumen sudah diperpanjang | FR-14 |
 | GET | `/documents/summary` | Ya | Ringkasan dokumen untuk dashboard | FR-08 |
+| POST | `/documents/{id}/files` | Ya | Mengunggah berkas (JPG, PNG, PDF) ke dokumen | FR-04, FR-05 |
+| GET | `/documents/{id}/files/{fileId}` | Ya | Mengunduh atau menampilkan berkas | FR-04, FR-07 |
+| DELETE | `/documents/{id}/files/{fileId}` | Ya | Menghapus berkas dokumen | FR-04 |
 
 Endpoint register dan login dibatasi 10 permintaan per menit. Pengguna hanya dapat mengakses dokumen miliknya sendiri (FR-07): dokumen milik orang lain menghasilkan `403 Forbidden`.
 
@@ -182,6 +185,41 @@ Menghitung dokumen berstatus `active`.
 ```
 
 ---
+### Berkas Dokumen
+
+Berkas disimpan di penyimpanan privat dan hanya dapat diakses oleh pemilik dokumen lewat API dengan token. Satu dokumen maksimal memiliki 10 berkas.
+
+**POST `/documents/{id}/files`**
+
+Kirim sebagai `multipart/form-data` dengan satu field bernama `file`. Format yang diterima: JPG, JPEG, PNG, PDF, dengan ukuran maksimal 5 MB. Untuk beberapa halaman (misalnya depan dan belakang), panggil endpoint ini berulang kali. Response `201 Created`:
+
+```json
+{
+  "message": "Berkas berhasil diunggah.",
+  "data": {
+    "id": 1,
+    "original_name": "sim-depan.jpg",
+    "mime_type": "image/jpeg",
+    "size_bytes": 184320,
+    "sort_order": 1,
+    "url": "http://127.0.0.1:8000/api/documents/1/files/1",
+    "created_at": "2026-09-28T08:10:00+00:00"
+  }
+}
+```
+
+Kegagalan: `422` jika format atau ukuran tidak sesuai atau jumlah berkas sudah 10; `403` jika dokumen milik pengguna lain.
+
+**GET `/documents/{id}/files/{fileId}`**
+
+Mengirim isi berkas (gambar atau PDF). Wajib menyertakan header `Authorization`, sehingga di aplikasi web dan mobile berkas ditampilkan dengan permintaan berautentikasi, bukan tautan biasa. Berkas yang bukan milik dokumen tersebut menghasilkan `404`.
+
+**DELETE `/documents/{id}/files/{fileId}`**
+
+Menghapus catatan berkas beserta berkas fisiknya. Response `200 OK`.
+
+`GET /documents/{id}` sekarang juga menyertakan daftar `files`, dan `GET /documents` menyertakan `files_count` di tiap dokumen.
+
 
 ## Kode Status Umum
 
