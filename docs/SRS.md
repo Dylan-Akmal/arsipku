@@ -1,8 +1,8 @@
 # Software Requirements Specification (SRS)
 
-**Nama Aplikasi:** Arsipku (nama sementara)
-**Versi Dokumen:** 0.1 (Draf)
-**Platform:** Web (dashboard) dan Mobile (Flutter), dengan Laravel REST API sebagai backend
+- **Nama Aplikasi:** Arsipku (nama sementara)
+- **Versi Dokumen:** 0.1 (Draf)
+- **Platform:** Web (dashboard) dan Mobile (Flutter), dengan Laravel REST API sebagai backend
 
 ---
 
