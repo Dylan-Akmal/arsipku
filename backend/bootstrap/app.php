@@ -13,10 +13,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // API tidak punya halaman login: tamu tanpa token harus mendapat 401 JSON,
+        // bukan diarahkan ke route 'login' yang tidak ada
+        $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-    $exceptions->shouldRenderJsonWhen(
-        fn (Request $request, Throwable $e) => $request->is('api/*') || $request->expectsJson()
-    );
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request, Throwable $e) => $request->is('api/*') || $request->expectsJson()
+        );
     })->create();
