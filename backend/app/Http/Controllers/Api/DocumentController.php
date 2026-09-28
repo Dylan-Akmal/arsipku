@@ -39,6 +39,7 @@ class DocumentController extends Controller
 
         $query = $request->user()->documents()
             ->with('category')
+            ->withCount('files')
             ->where('status', $filters['status'] ?? 'active');
 
         if (! empty($filters['search'])) {
@@ -83,7 +84,7 @@ class DocumentController extends Controller
     {
         Gate::authorize('view', $document);
 
-        $document->load('category');
+        $document->load('category', 'files');
 
         return response()->json([
             'data' => new DocumentResource($document),

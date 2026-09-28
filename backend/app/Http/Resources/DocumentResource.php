@@ -27,6 +27,8 @@ class DocumentResource extends JsonResource
             'status' => $this->status,
             'renewed_at' => $this->renewed_at?->toIso8601String(),
             'category' => new CategoryResource($this->whenLoaded('category')),
+            'files_count' => $this->whenCounted('files'),
+            'files' => DocumentFileResource::collection($this->whenLoaded('files')),
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }
