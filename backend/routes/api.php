@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\DocumentController;
+use App\Http\Controllers\Api\DocumentRenewController;
+use App\Http\Controllers\Api\DocumentSummaryController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -14,4 +18,13 @@ Route::prefix('auth')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::post('/logout', [AuthController::class, 'logout']);
     });
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('categories', CategoryController::class)->except(['show']);
+
+    // Route statis harus didaftarkan sebelum apiResource agar "summary" tidak dianggap {document}
+    Route::get('documents/summary', DocumentSummaryController::class);
+    Route::post('documents/{document}/renew', DocumentRenewController::class);
+    Route::apiResource('documents', DocumentController::class);
 });
