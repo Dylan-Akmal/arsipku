@@ -27,3 +27,11 @@ export function deleteDocument(id) {
 export function renewDocument(id, expiryDate) {
   return api.post(`/documents/${id}/renew`, { expiry_date: expiryDate }).then((res) => res.data.data)
 }
+
+export function fetchTrashedDocuments() {
+  return api.get('/documents/trashed').then((res) => res.data)
+}
+
+export function restoreDocument(id) {
+  return api.post(`/documents/${id}/restore`).then((res) => res.data.data)
+}
