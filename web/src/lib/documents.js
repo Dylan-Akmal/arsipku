@@ -35,3 +35,21 @@ export function fetchTrashedDocuments() {
 export function restoreDocument(id) {
   return api.post(`/documents/${id}/restore`).then((res) => res.data.data)
 }
+
+export function fetchDocument(id) {
+  return api.get(`/documents/${id}`).then((res) => res.data.data)
+}
+
+export function uploadDocumentFile(documentId, file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return api
+    .post(`/documents/${documentId}/files`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    .then((res) => res.data.data)
+}
+
+export function deleteDocumentFile(documentId, fileId) {
+  return api.delete(`/documents/${documentId}/files/${fileId}`)
+}
