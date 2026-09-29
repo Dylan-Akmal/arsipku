@@ -4,6 +4,7 @@ import LoginView from '../views/LoginView.vue'
 import RegisterView from '../views/RegisterView.vue'
 import DashboardView from '../views/DashboardView.vue'
 import TrashView from '../views/TrashView.vue'
+import DocumentDetailView from '../views/DocumentDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,6 +13,7 @@ const router = createRouter({
     { path: '/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
     { path: '/', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
     { path: '/trash', name: 'trash', component: TrashView, meta: { requiresAuth: true } },
+    { path: '/documents/:id', name: 'document-detail', component: DocumentDetailView, meta: { requiresAuth: true } },
   ],
 })
 

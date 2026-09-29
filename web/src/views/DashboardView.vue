@@ -154,7 +154,9 @@ async function handleLogout() {
           </thead>
           <tbody>
             <tr v-for="doc in documents" :key="doc.id" class="border-t">
-              <td class="px-4 py-3 font-medium text-gray-800">{{ doc.title }}</td>
+              <td class="px-4 py-3 font-medium">
+                <RouterLink :to="`/documents/${doc.id}`" class="text-blue-600 hover:underline">{{ doc.title }}</RouterLink>
+              </td>
               <td class="px-4 py-3 text-gray-600">{{ doc.category?.name }}</td>
               <td class="px-4 py-3 text-gray-600">{{ doc.expiry_date || '-' }}</td>
               <td class="px-4 py-3"><ExpiryBadge :status="doc.expiry_status" /></td>
