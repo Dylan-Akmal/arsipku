@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\DocumentFileController;
 use App\Http\Controllers\Api\DocumentRenewController;
 use App\Http\Controllers\Api\DocumentSummaryController;
+use App\Http\Controllers\Api\DocumentTrashController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
@@ -24,8 +25,10 @@ Route::prefix('auth')->group(function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('categories', CategoryController::class)->except(['show']);
 
-    // Route statis harus didaftarkan sebelum apiResource agar "summary" tidak dianggap {document}
+    // Route statis harus didaftarkan sebelum apiResource agar tidak dianggap {document}
     Route::get('documents/summary', DocumentSummaryController::class);
+    Route::get('documents/trashed', [DocumentTrashController::class, 'index']);
+    Route::post('documents/{document}/restore', [DocumentTrashController::class, 'restore']);
     Route::post('documents/{document}/renew', DocumentRenewController::class);
     Route::apiResource('documents', DocumentController::class);
 
