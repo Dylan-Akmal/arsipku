@@ -53,3 +53,11 @@ export function uploadDocumentFile(documentId, file) {
 export function deleteDocumentFile(documentId, fileId) {
   return api.delete(`/documents/${documentId}/files/${fileId}`)
 }
+
+export async function openDocumentFile(documentId, fileId) {
+  const response = await api.get(`/documents/${documentId}/files/${fileId}`, {
+    responseType: 'blob',
+  })
+  const blobUrl = URL.createObjectURL(response.data)
+  window.open(blobUrl, '_blank')
+}
