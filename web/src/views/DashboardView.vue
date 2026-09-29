@@ -5,6 +5,8 @@ import { useAuthStore } from '../stores/auth'
 import { fetchCategories, fetchDocuments, fetchDocumentSummary, createDocument, updateDocument, deleteDocument, renewDocument } from '../lib/documents'
 import ExpiryBadge from '../components/ExpiryBadge.vue'
 import DocumentFormModal from '../components/DocumentFormModal.vue'
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal.vue'
+import { RouterLink } from 'vue-router'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -53,9 +55,17 @@ async function handleSubmit(payload) {
   await loadData()
 }
 
-async function handleDelete(document) {
-  if (!confirm(`Hapus dokumen "${document.title}"?`)) return
-  await deleteDocument(document.id)
+const isDeleteModalOpen = ref(false)
+const deletingDocument = ref(null)
+
+function openDeleteModal(document) {
+  deletingDocument.value = document
+  isDeleteModalOpen.value = true
+}
+
+async function handleDelete() {
+  await deleteDocument(deletingDocument.value.id)
+  isDeleteModalOpen.value = false
   await loadData()
 }
 
@@ -79,11 +89,12 @@ async function handleLogout() {
 <template>
   <div class="min-h-screen bg-gray-50">
     <header class="bg-white shadow-sm px-6 py-4 flex items-center justify-between">
-      <h1 class="text-xl font-semibold text-gray-800">Arsipku</h1>
-      <div class="flex items-center gap-4">
-        <span class="text-sm text-gray-600">Halo, {{ auth.user?.name }}</span>
-        <button @click="handleLogout" class="text-sm text-red-600 font-medium">Keluar</button>
-      </div>
+        <h1 class="text-xl font-semibold text-gray-800">Arsipku</h1>
+            <div class="flex items-center gap-4">
+                <span class="text-sm text-gray-600">Halo, {{ auth.user?.name }}</span>
+                <RouterLink to="/trash" class="text-sm text-gray-500 hover:underline">Sampah</RouterLink>
+                <button @click="handleLogout" class="text-sm text-red-600 font-medium">Keluar</button>
+            </div>
     </header>
 
     <main class="p-6 max-w-5xl mx-auto">
@@ -151,7 +162,7 @@ async function handleLogout() {
                 <div class="flex gap-2">
                   <button @click="openEditModal(doc)" class="text-blue-600 hover:underline">Ubah</button>
                   <button v-if="doc.expiry_status !== 'no_expiry'" @click="handleRenew(doc)" class="text-green-600 hover:underline">Perpanjang</button>
-                  <button @click="handleDelete(doc)" class="text-red-600 hover:underline">Hapus</button>
+                  <button @click="openDeleteModal(doc)" class="text-red-600 hover:underline">Hapus</button>
                 </div>
               </td>
             </tr>
@@ -160,12 +171,11 @@ async function handleLogout() {
       </div>
     </main>
 
-    <DocumentFormModal
-      :open="isModalOpen"
-      :categories="categories"
-      :document="editingDocument"
-      @close="isModalOpen = false"
-      @submit="handleSubmit"
+    <ConfirmDeleteModal
+      :open="isDeleteModalOpen"
+      :title="deletingDocument?.title || ''"
+      @close="isDeleteModalOpen = false"
+      @confirm="handleDelete"
     />
   </div>
 </template>
