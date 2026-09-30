@@ -173,6 +173,16 @@ async function handleLogout() {
       </div>
     </main>
 
+    <!-- Modal Tambah / Ubah Dokumen -->
+    <DocumentFormModal
+      :open="isModalOpen"
+      :categories="categories"
+      :document="editingDocument"
+      @close="isModalOpen = false"
+      @submit="handleSubmit"
+    />
+
+    <!-- Modal Konfirmasi Hapus -->
     <ConfirmDeleteModal
       :open="isDeleteModalOpen"
       :title="deletingDocument?.title || ''"
