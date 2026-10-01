@@ -7,6 +7,7 @@ import '../services/document_service.dart';
 import '../widgets/expiry_badge.dart';
 import 'document_form_screen.dart';
 import 'login_screen.dart';
+import 'document_detail_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -217,7 +218,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildDocumentCard(AppDocument doc) {
-    return Card(
+    return InkWell(
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => DocumentDetailScreen(documentId: doc.id)),
+        );
+        _loadData();
+      },
+      child: Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
         padding: const EdgeInsets.all(12),
@@ -252,6 +260,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
