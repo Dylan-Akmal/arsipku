@@ -1,4 +1,5 @@
 import 'category.dart';
+import 'document_file.dart';
 
 class AppDocument {
   final int id;
@@ -10,6 +11,7 @@ class AppDocument {
   final String? notes;
   final String status;
   final DocCategory? category;
+  final List<AppDocumentFile>? files;
 
   AppDocument({
     required this.id,
@@ -21,6 +23,7 @@ class AppDocument {
     this.notes,
     required this.status,
     this.category,
+    this.files,
   });
 
   factory AppDocument.fromJson(Map<String, dynamic> json) {
@@ -34,6 +37,9 @@ class AppDocument {
       notes: json['notes'],
       status: json['status'],
       category: json['category'] != null ? DocCategory.fromJson(json['category']) : null,
+      files: json['files'] != null
+      ? (json['files'] as List).map((e) => AppDocumentFile.fromJson(e)).toList()
+      : null,
     );
   }
 }
