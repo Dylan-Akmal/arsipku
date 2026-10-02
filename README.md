@@ -58,6 +58,9 @@ Backend berjalan di `http://127.0.0.1:8000`.
 
 ### Web
 
+![Dashboard Web](docs/screenshots/web-dashboard.png)
+![Login Web](docs/screenshots/web-login.png)
+
 ```bash
 cd web
 npm install
@@ -68,6 +71,9 @@ npm run dev
 Buka `http://localhost:5173` (atau port lain yang ditampilkan di terminal).
 
 ### Mobile
+
+![Dashboard Mobile](docs/screenshots/mobile-dashboard.png)
+![Detail Dokumen Mobile](docs/screenshots/mobile-detail.png)
 
 ```bash
 cd mobile
