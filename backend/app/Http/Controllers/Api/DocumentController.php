@@ -50,10 +50,14 @@ class DocumentController extends Controller
             $query->where('category_id', $filters['category_id']);
         }
 
+        // whereDate membandingkan bagian tanggalnya saja, sehingga nilai tersimpan
+        // yang masih membawa jam tidak membuat batas rentang meleset satu hari.
         match ($filters['expiry'] ?? null) {
-            ExpiryStatus::EXPIRED => $query->where('expiry_date', '<', $today->toDateString()),
-            ExpiryStatus::EXPIRING_SOON => $query->whereBetween('expiry_date', [$today->toDateString(), $soonLimit]),
-            ExpiryStatus::VALID => $query->where('expiry_date', '>', $soonLimit),
+            ExpiryStatus::EXPIRED => $query->whereDate('expiry_date', '<', $today),
+            ExpiryStatus::EXPIRING_SOON => $query
+                ->whereDate('expiry_date', '>=', $today)
+                ->whereDate('expiry_date', '<=', $soonLimit),
+            ExpiryStatus::VALID => $query->whereDate('expiry_date', '>', $soonLimit),
             ExpiryStatus::NO_EXPIRY => $query->whereNull('expiry_date'),
             default => null,
         };
