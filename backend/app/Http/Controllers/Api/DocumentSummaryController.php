@@ -19,14 +19,16 @@ class DocumentSummaryController extends Controller
         $today = today()->toDateString();
         $soonLimit = today()->addDays(ExpiryStatus::EXPIRING_SOON_DAYS)->toDateString();
 
+        // date() membandingkan bagian tanggalnya saja, sehingga nilai tersimpan
+        // yang masih membawa jam tidak membuat batas rentang meleset satu hari.
         $row = $user->documents()
             ->where('status', 'active')
             ->selectRaw(
                 'COUNT(*) AS total,
                  SUM(CASE WHEN expiry_date IS NULL THEN 1 ELSE 0 END) AS no_expiry,
-                 SUM(CASE WHEN expiry_date < ? THEN 1 ELSE 0 END) AS expired,
-                 SUM(CASE WHEN expiry_date BETWEEN ? AND ? THEN 1 ELSE 0 END) AS expiring_soon,
-                 SUM(CASE WHEN expiry_date > ? THEN 1 ELSE 0 END) AS valid',
+                 SUM(CASE WHEN date(expiry_date) < ? THEN 1 ELSE 0 END) AS expired,
+                 SUM(CASE WHEN date(expiry_date) BETWEEN ? AND ? THEN 1 ELSE 0 END) AS expiring_soon,
+                 SUM(CASE WHEN date(expiry_date) > ? THEN 1 ELSE 0 END) AS valid',
                 [$today, $today, $soonLimit, $soonLimit]
             )
             ->first();
@@ -36,7 +38,7 @@ class DocumentSummaryController extends Controller
             ->with('category')
             ->where('status', 'active')
             ->whereNotNull('expiry_date')
-            ->where('expiry_date', '<=', $soonLimit)
+            ->whereDate('expiry_date', '<=', $soonLimit)
             ->orderBy('expiry_date')
             ->limit(10)
             ->get();
