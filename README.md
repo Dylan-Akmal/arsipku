@@ -1,5 +1,8 @@
 # Arsipku
 
+[![Web Build](https://github.com/Dylan-Akmal/arsipku/actions/workflows/web-build.yml/badge.svg)](https://github.com/Dylan-Akmal/arsipku/actions/workflows/web-build.yml)
+[![Mobile Checks](https://github.com/Dylan-Akmal/arsipku/actions/workflows/mobile-checks.yml/badge.svg)](https://github.com/Dylan-Akmal/arsipku/actions/workflows/mobile-checks.yml)
+
 Aplikasi pengelola dokumen pribadi dengan pengingat otomatis sebelum masa berlakunya habis. Dibangun sebagai project full-stack dengan backend API, dashboard web, dan aplikasi mobile.
 
 Banyak orang punya beberapa dokumen dengan masa berlaku berbeda-beda — SIM, STNK, pajak kendaraan, paspor, BPJS, garansi barang — dan sering lupa memperpanjangnya hingga terlambat. Arsipku menyatukan penyimpanan dokumen dan pengingat dalam satu tempat yang bisa diakses dari web maupun HP.
