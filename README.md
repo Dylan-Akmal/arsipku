@@ -1,5 +1,6 @@
 # Arsipku
 
+[![Backend Tests](https://github.com/Dylan-Akmal/arsipku/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/Dylan-Akmal/arsipku/actions/workflows/backend-tests.yml)
 [![Web Build](https://github.com/Dylan-Akmal/arsipku/actions/workflows/web-build.yml/badge.svg)](https://github.com/Dylan-Akmal/arsipku/actions/workflows/web-build.yml)
 [![Mobile Checks](https://github.com/Dylan-Akmal/arsipku/actions/workflows/mobile-checks.yml/badge.svg)](https://github.com/Dylan-Akmal/arsipku/actions/workflows/mobile-checks.yml)
 
