@@ -1,7 +1,6 @@
 import '../models/category.dart';
 import '../models/document.dart';
 import 'api_client.dart';
-import 'dart:io';
 import 'package:dio/dio.dart';
 import '../models/document_file.dart';
 
